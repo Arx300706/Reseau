@@ -1,0 +1,18 @@
+{
+  "sites": {
+    "localhost": {
+      "path": "sites/localhost",
+      "default_file": "index.html",
+      "enabled": true
+    }
+  },
+  "security": {
+    "max_connections": 100,
+    "timeout": 30,
+    "blocked_ips": []
+  },
+  "logging": {
+    "enabled": true,
+    "max_log_size": 10485760
+  }
+}

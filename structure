@@ -1,0 +1,25 @@
+📂 platforme-hebergement/
+│
+├── 📄 serveur.py                # Serveur principal
+├── 📄 dns_server.py             # Serveur DNS local
+├── 📄 index.html                # Interface de contrôle web
+├── 📄 dashboard.js              # Scripts pour le dashboard
+├── 📄 styles.css                # Styles CSS
+│
+├── 📂 sites/                    # Répertoire des sites hébergés
+│   ├── 📂 site1/                # Site exemple 1
+│   │   ├── 📄 index.html
+│   │   └── 📄 style.css
+│   └── 📂 site2/                # Site exemple 2
+│       ├── 📄 index.html
+│       └── 📄 style.css
+│
+└── 📂 logs/                     # Journaux d'activité
+
+mkdir plateforme-hebergement
+cd plateforme-hebergement
+pip install pyopenssl  # Pour le support SSL
+<!-- Inclus via CDN dans index.html, aucune installation nécessaire -->
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes
+mandefa ilay izy
+ python3 serveur.py

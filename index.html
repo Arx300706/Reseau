@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Plateforme d'Hébergement</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="dashboard.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <header class="header">
+            <h1><i class="fas fa-server"></i> Dashboard d'Hébergement</h1>
+            <div class="server-status">
+                <span class="status-indicator active"></span>
+                <span id="serverStatus">Serveur en ligne</span>
+                <button id="refreshBtn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <!-- Panneau latéral -->
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <ul>
+                        <li class="active"><a href="#overview"><i class="fas fa-tachometer-alt"></i> Vue d'ensemble</a></li>
+                        <li><a href="#sites"><i class="fas fa-globe"></i> Sites hébergés</a></li>
+                        <li><a href="#logs"><i class="fas fa-clipboard-list"></i> Journaux d'accès</a></li>
+                        <li><a href="#dns"><i class="fas fa-network-wired"></i> Service DNS</a></li>
+                        <li><a href="#security"><i class="fas fa-shield-alt"></i> Sécurité</a></li>
+                        <li><a href="#upload"><i class="fas fa-upload"></i> Upload de fichiers</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="system-info">
+                    <h3><i class="fas fa-info-circle"></i> Info système</h3>
+                    <div class="info-item">
+                        <span>Uptime:</span>
+                        <span id="uptime">00:00:00</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Mémoire:</span>
+                        <span id="memoryUsage">0 KB</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Requêtes:</span>
+                        <span id="totalRequests">0</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Contenu principal -->
+            <main class="main-content">
+                <!-- Section Vue d'ensemble -->
+                <section id="overview" class="content-section active">
+                    <h2><i class="fas fa-tachometer-alt"></i> Vue d'ensemble du serveur</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="activeConnections">0</h3>
+                                <p>Connexions actives</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon success">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="sitesCount">0</h3>
+                                <p>Sites hébergés</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon warning">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="dnsQueries">0</h3>
+                                <p>Requêtes DNS</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon danger">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="errorCount">0</h3>
+                                <p>Erreurs récentes</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3>Activité réseau récente</h3>
+                        <div class="chart-placeholder">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section Sites hébergés -->
+                <section id="sites" class="content-section">
+                    <h2><i class="fas fa-globe"></i> Sites hébergés</h2>
+                    
+                    <div class="sites-controls">
+                        <button class="btn btn-primary" id="addSiteBtn">
+                            <i class="fas fa-plus"></i> Ajouter un site
+                        </button>
+                        <button class="btn btn-secondary" id="scanSitesBtn">
+                            <i class="fas fa-sync"></i> Scanner les sites
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="sites-table">
+                            <thead>
+                                <tr>
+                                    <th>Nom du site</th>
+                                    <th>Chemin</th>
+                                    <th>Visites</th>
+                                    <th>Dernier accès</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sitesTableBody">
+                                <!-- Rempli dynamiquement par JavaScript -->
+                                <tr>
+                                    <td colspan="6" class="loading">Chargement des sites...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section Journaux d'accès -->
+                <section id="logs" class="content-section">
+                    <h2><i class="fas fa-clipboard-list"></i> Journaux d'accès</h2>
+                    
+                    <div class="logs-controls">
+                        <div class="filter-group">
+                            <label for="logType">Type de journal:</label>
+                            <select id="logType" class="form-select">
+                                <option value="access">Accès</option>
+                                <option value="error">Erreurs</option>
+                                <option value="dns">DNS</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="logLimit">Nombre d'entrées:</label>
+                            <select id="logLimit" class="form-select">
+                                <option value="10">10</option>
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn btn-danger" id="clearLogsBtn">
+                            <i class="fas fa-trash"></i> Effacer les journaux
+                        </button>
+                    </div>
+                    
+                    <div class="logs-container">
+                        <div class="log-entries" id="logEntries">
+                            <!-- Rempli dynamiquement par JavaScript -->
+                            <div class="loading">Chargement des journaux...</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section DNS -->
+                <section id="dns" class="content-section">
+                    <h2><i class="fas fa-network-wired"></i> Service DNS</h2>
+                    
+                    <div class="dns-controls">
+                        <div class="form-group">
+                            <label for="dnsDomain">Ajouter un domaine:</label>
+                            <div class="input-group">
+                                <input type="text" id="dnsDomain" class="form-input" placeholder="exemple.com">
+                                <input type="text" id="dnsIp" class="form-input" placeholder="127.0.0.1" value="127.0.0.1">
+                                <button class="btn btn-primary" id="addDnsBtn">
+                                    <i class="fas fa-plus"></i> Ajouter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="dns-table">
+                            <thead>
+                                <tr>
+                                    <th>Domaine</th>
+                                    <th>Adresse IP</th>
+                                    <th>Dernière résolution</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dnsTableBody">
+                                <tr>
+                                    <td colspan="4" class="loading">Chargement des enregistrements DNS...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="dns-stats">
+                        <h3>Statistiques DNS</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span>Enregistrements:</span>
+                                <strong id="dnsRecordsCount">0</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Cache:</span>
+                                <strong id="dnsCacheSize">0</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Requêtes totales:</span>
+                                <strong id="dnsTotalQueries">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section Sécurité -->
+                <section id="security" class="content-section">
+                    <h2><i class="fas fa-shield-alt"></i> Sécurité</h2>
+                    
+                    <div class="security-grid">
+                        <div class="security-card">
+                            <h3><i class="fas fa-ban"></i> IPs bloquées</h3>
+                            <div class="blocked-ips" id="blockedIpsList">
+                                <!-- Rempli dynamiquement -->
+                                <p class="empty-state">Aucune IP bloquée</p>
+                            </div>
+                            <div class="security-form">
+                                <input type="text" id="ipToBlock" class="form-input" placeholder="Adresse IP à bloquer">
+                                <button class="btn btn-danger" id="blockIpBtn">
+                                    <i class="fas fa-ban"></i> Bloquer
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="security-card">
+                            <h3><i class="fas fa-fire"></i> Pare-feu</h3>
+                            <div class="firewall-status">
+                                <div class="status-item">
+                                    <span>Port HTTP (80):</span>
+                                    <span class="status-badge open">Ouvert</span>
+                                </div>
+                                <div class="status-item">
+                                    <span>Port HTTPS (443):</span>
+                                    <span class="status-badge closed">Fermé</span>
+                                </div>
+                                <div class="status-item">
+                                    <span>Port SSH (22):</span>
+                                    <span class="status-badge closed">Fermé</span>
+                                </div>
+                                <div class="status-item">
+                                    <span>Port DNS (53):</span>
+                                    <span class="status-badge open">Ouvert</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="security-card">
+                            <h3><i class="fas fa-history"></i> Activité suspecte</h3>
+                            <div class="suspicious-activity" id="suspiciousActivity">
+                                <p class="empty-state">Aucune activité suspecte détectée</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section Upload -->
+                <section id="upload" class="content-section">
+                    <h2><i class="fas fa-upload"></i> Upload de fichiers</h2>
+                    
+                    <div class="upload-container">
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Glissez-déposez vos fichiers ici</h3>
+                            <p>ou</p>
+                            <button class="btn btn-primary" id="browseFilesBtn">
+                                Parcourir les fichiers
+                            </button>
+                            <input type="file" id="fileInput" multiple style="display: none;">
+                        </div>
+                        
+                        <div class="upload-options">
+                            <div class="form-group">
+                                <label for="targetSite">Site de destination:</label>
+                                <select id="targetSite" class="form-select">
+                                    <option value="localhost">localhost</option>
+                                    <option value="site2.local">site2.local</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="uploadPath">Chemin de destination:</label>
+                                <input type="text" id="uploadPath" class="form-input" placeholder="/ (racine du site)">
+                            </div>
+                            
+                            <button class="btn btn-success" id="startUploadBtn" disabled>
+                                <i class="fas fa-upload"></i> Démarrer l'upload
+                            </button>
+                        </div>
+                        
+                        <div class="upload-queue" id="uploadQueue">
+                            <h3>File d'attente d'upload</h3>
+                            <div class="queue-empty">
+                                <p>Aucun fichier en attente</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Pied de page -->
+        <footer class="footer">
+            <p>Plateforme d'hébergement web - Projet pédagogique</p>
+            <p>Serveur: <span id="serverAddress">localhost:8080</span> | 
+               DNS: <span id="dnsAddress">localhost:5353</span></p>
+        </footer>
+    </div>
+
+    <!-- Modal pour ajouter un site -->
+    <div id="addSiteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Ajouter un nouveau site</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addSiteForm">
+                    <div class="form-group">
+                        <label for="siteName">Nom du site (domaine):</label>
+                        <input type="text" id="siteName" class="form-input" placeholder="mon-site.local" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sitePath">Chemin du répertoire:</label>
+                        <input type="text" id="sitePath" class="form-input" placeholder="sites/mon-site" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="defaultFile">Fichier par défaut:</label>
+                        <input type="text" id="defaultFile" class="form-input" value="index.html">
+                    </div>
+                    
+                    <div class="form-check">
+                        <input type="checkbox" id="siteEnabled" class="form-checkbox" checked>
+                        <label for="siteEnabled">Activer le site immédiatement</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Annuler</button>
+                <button class="btn btn-primary" id="submitSiteBtn">Créer le site</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template pour les entrées de log -->
+    <template id="logEntryTemplate">
+        <div class="log-entry">
+            <div class="log-timestamp"></div>
+            <div class="log-content">
+                <span class="log-ip"></span>
+                <span class="log-method"></span>
+                <span class="log-path"></span>
+                <span class="log-status"></span>
+            </div>
+        </div>
+    </template>
+
+    <!-- Template pour les sites -->
+    <template id="siteRowTemplate">
+        <tr>
+            <td class="site-name"></td>
+            <td class="site-path"></td>
+            <td class="site-visits"></td>
+            <td class="site-last-access"></td>
+            <td><span class="status-badge"></span></td>
+            <td class="site-actions">
+                <button class="btn-icon view-site" title="Voir le site">
+                    <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-icon edit-site" title="Éditer">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-icon disable-site" title="Activer/Désactiver">
+                    <i class="fas fa-power-off"></i>
+                </button>
+            </td>
+        </tr>
+    </template>
+</body>
+</html>

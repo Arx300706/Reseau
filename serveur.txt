@@ -1,0 +1,85 @@
+Plateforme d'hebergement de site
+
+serveur-client
+_En principe général, le serveur a pour rôle:
+    stocker les sites
+    repondre aux requetes des clients
+    pages demandées quand un nom de domaine est utilisé
+
+Le serveur d'hebergement:
+    possède une addresse ip fixe
+    heberge 1 ou plusieurs sites
+    ecoute sur le réseau pour les requêtes HTTP/HTTPS
+    pages demandées
+*Chaque site correspond à:
+un nom de domaine
+un repertoire de fichiers
+une configuration d'hebergement
+
+Role du DNS :
+    recoit la demande 
+    verifie si le nom correspond à l'IP du serveur web
+
+Fonctionnalités côté serveur
+1️⃣ Hébergement de sites
+Stockage des fichiers des sites
+Un espace distinct par site
+Possibilité d’héberger plusieurs sites sur un même serveur
+Association d’un site à un nom de domaine
+
+2️⃣ Résolution de noms (DNS)
+Traduction nom de domaine → adresse IP
+Support de plusieurs noms pour un même serveur
+Gestion de zones locales
+Tolérance aux erreurs de résolution
+
+3️⃣ Accès client (visiteurs)
+Réception des requêtes des navigateurs
+Envoi des pages demandées
+Gestion simultanée de plusieurs clients
+Réponses normalisées (HTTP/HTTPS)
+
+4️⃣ Séparation et isolation
+Séparation des sites entre eux
+Droits d’accès distincts par client
+Empêche un site d’accéder aux fichiers d’un autre
+
+5️⃣ Sécurité réseau
+Ouverture uniquement des ports nécessaires
+Filtrage des connexions
+Protection contre accès non autorisés
+Option de chiffrement des échanges
+
+6️⃣ Gestion des mises à jour de contenu
+Ajout de nouveaux fichiers
+Modification ou suppression de fichiers existants
+Publication immédiate après mise à jour
+
+7️⃣ Disponibilité du service
+Service accessible tant que le serveur est actif
+Redémarrage automatique des services
+Détection des pannes simples
+
+8️⃣ Journalisation et traçabilité
+Enregistrement des accès
+Historique des requêtes
+Analyse des erreurs
+Support pour diagnostic réseau
+
+🔹 Fonctionnalités côté client hébergé
+9️⃣ Dépôt de contenu
+Transfert de fichiers vers le serveur
+Gestion autonome du contenu
+Mise à jour sans intervention de l’administrateur
+
+🔟 Consultation du site
+Accès par nom de domaine
+Navigation standard
+Compatibilité avec tous les navigateurs
+
+🔹 Fonctionnalités pédagogiques (pour le projet)
+Compréhension du modèle client–serveur
+Interaction DNS ↔ serveur web
+Analyse du trafic réseau
+Étude du comportement en cas de panne
+Séparation des rôles réseau / service
